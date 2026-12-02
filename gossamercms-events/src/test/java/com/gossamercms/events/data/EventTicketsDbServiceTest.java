@@ -117,7 +117,6 @@ class EventTicketsDbServiceTest {
         var session = event.getSessions().getFirst();
         assertEquals(sessionId, session.id());
         assertEquals(locationId, session.location().id());
-        assertEquals(LocalDateTime.parse("2026-01-01T10:00:00"), session.location().createdAt());
         assertEquals(sessionTicketId, session.tickets().getFirst().ticketId());
         assertNull(event.getSessions().get(1).location());
         assertTrue(event.getSessions().get(1).tickets().isEmpty());

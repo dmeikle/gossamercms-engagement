@@ -7,8 +7,10 @@ import com.gossamercms.events.dtos.responses.AdminEventSessionListResponse;
 import com.gossamercms.events.dtos.responses.AdminEventSessionResponse;
 import com.gossamercms.events.dtos.requests.AdminEventSessionRequest;
 import com.gossamercms.events.dtos.responses.EventSessionOptionListResponse;
+import com.gossamercms.events.dtos.responses.EventSessionResponse;
 import com.gossamercms.events.handlers.EventSessionsHandler;
 import com.gossamercms.events.models.EventSession;
+import com.gossamercms.events.services.EventSessionsService;
 import com.gossamercms.mvc.annotations.CurrentUser;
 import com.gossamercms.mvc.controllers.BaseController;
 import com.gossamercms.mvc.data.ListResultset;
@@ -24,8 +26,12 @@ import java.util.Map;
 @RequestMapping("/admin/event-sessions")
 public class AdminEventSessionsController extends BaseController<EventSession, EventSessionDto, AdminEventSessionRequest, AdminEventSessionResponse, AdminEventSessionListResponse> {
 
-    public AdminEventSessionsController(EventSessionsHandler handler) {
+    private final EventSessionsService eventSessionsService;
+
+    public AdminEventSessionsController(EventSessionsHandler handler,
+                                        EventSessionsService eventSessionsService) {
         super(handler, AdminEventSessionListResponse.class);
+        this.eventSessionsService = eventSessionsService;
     }
 
     @Override
@@ -59,26 +65,22 @@ public class AdminEventSessionsController extends BaseController<EventSession, E
     }
 
     @PostMapping("/{event}/session")
-    public ApiResponse<EventSessionDto> createEventSession(
+    public ApiResponse<EventSessionResponse> createEventSession(
             @CurrentUser JwtUser jwtUser,
             @PathVariable("event") EventDto event,
             @RequestBody AdminEventSessionRequest request) {
 
-        return ApiResponse.ok(handler.create(
-                jwtUser.getUserContextId(),
-                EventSessionDto.builder()
-                        .description(request.getDescription())
-                        .eventId(event.getId())
-                        .locationId(request.getLocationId())
-                        .title(request.getTitle())
-                        .startAt(request.getStartAt())
-                        .endAt(request.getEndAt())
-                        .timezone(request.getTimezone())
-                        .sortOrder(request.getSortOrder())
-                        .status(request.getStatus())
-                        .build()
-                )
-        );
+        return ApiResponse.ok(eventSessionsService.create(jwtUser, event, request));
+    }
+
+    @PutMapping("/{event}/session/{eventSession}")
+    public ApiResponse<EventSessionResponse> updateEventSession(
+            @CurrentUser JwtUser jwtUser,
+            @PathVariable("event") EventDto event,
+            @PathVariable("eventSession") EventSessionDto eventSession,
+            @RequestBody AdminEventSessionRequest request) {
+
+        return ApiResponse.ok(eventSessionsService.update(jwtUser, eventSession, request));
     }
 
     @GetMapping("/{event}/sessions")
@@ -115,5 +117,11 @@ public class AdminEventSessionsController extends BaseController<EventSession, E
                         .build()
                 )
         );
+    }
+
+    @GetMapping("/{session}")
+    public ApiResponse<AdminEventSessionResponse> getById(
+            @PathVariable("session") EventSessionDto session) {
+        return ApiResponse.ok(eventSessionsService.getEventSession(session));
     }
 }

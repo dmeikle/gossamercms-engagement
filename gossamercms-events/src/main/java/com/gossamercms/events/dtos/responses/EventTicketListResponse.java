@@ -55,7 +55,7 @@ public class EventTicketListResponse {
             Instant endAt,
             String timezone,
             Integer sortOrder,
-            EventDetailWithSessionsResponse.EventLocationDto location,
+            EventDetailWithSessionsResponse.EventSessionLocationDto location,
             List<Ticket> tickets
     ) {}
 }

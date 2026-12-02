@@ -41,6 +41,7 @@ public class EventOrderService {
     private final EventCheckoutProperties checkoutProperties;
     private final SecureRandom random = new SecureRandom();
     private final EventOrderFulfillmentService eventOrderFulfillmentService;
+    private final EventTicketsDbService eventTicketsDbService;
 //
 //    public EventOrderService(EventOrdersDbService orders, EventOrderItemsDbService items,
 //                             EventPaymentsDbService payments, EventRefundsDbService refunds,
@@ -100,6 +101,7 @@ public class EventOrderService {
     public EventOrderCheckoutResponse checkout(CurrentJwtUser user, UUID eventId, EventOrderRequest request) {
         UUID userContextId = authenticated(user);
         validate(request);
+        long orderNumber = eventTicketsDbService.getNextOrderSequenceValue();
         UUID orderId = UUID.randomUUID();
         UUID paymentId = UUID.randomUUID();
         byte[] bytes = new byte[32];
@@ -118,7 +120,7 @@ public class EventOrderService {
                 priced.add(new EventPaymentAdapter.Line(item.eventTicketTypeId(), item.quantity(), price));
                 tickets.reserveInventory(item.eventTicketTypeId(), item.quantity());
             }
-            orders.createCheckout(EventOrderDto.builder().id(orderId).eventId(eventId).orderNumber("EO-" + orderId)
+            orders.createCheckout(EventOrderDto.builder().id(orderId).eventId(eventId).orderNumber("EO-" + orderNumber)
                     .purchaserUserContextId(userContextId).purchaserName(request.name().trim()).purchaserEmail(request.email().trim())
                     .currency(request.currency()).total(subtotal)
                     .expiresAt(Instant.now().plus(30, ChronoUnit.MINUTES)).build());

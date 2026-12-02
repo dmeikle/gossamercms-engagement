@@ -21,6 +21,7 @@ public class EventDetailWithSessionsResponse {
     private String startAt;
     private String endAt;
     private String timezone;
+    private List<EventLocationDto> eventLocations;
     private List<EventTicketTypeDto> eventTicketTypes;
     private List<EventSessionSummaryDto> eventSessions;
 
@@ -42,8 +43,26 @@ public class EventDetailWithSessionsResponse {
             Instant endAt,
             String timezone,
             Integer sortOrder,
-            EventLocationDto location,
+            EventSessionLocationDto eventSessionLocation,
             List<EventTicketTypeDto> eventTicketTypes
+    ) {}
+
+    public record EventSessionLocationDto(
+            UUID id,
+            UUID eventId,
+            UUID sessionId,
+            String name,
+            String locationType,
+            String address1,
+            String address2,
+            String city,
+            String stateProvince,
+            String postalCode,
+            String countryCode,
+            BigDecimal latitude,
+            BigDecimal longitude,
+            String onlineUrl,
+            String instructions
     ) {}
 
     public record EventLocationDto(
@@ -60,9 +79,6 @@ public class EventDetailWithSessionsResponse {
             BigDecimal latitude,
             BigDecimal longitude,
             String onlineUrl,
-            String instructions,
-            LocalDateTime deletedAt,
-            LocalDateTime createdAt,
-            LocalDateTime updatedAt
+            String instructions
     ) {}
 }

@@ -37,9 +37,11 @@ class FreeEventOrdersTest {
     private final UUID eventId = UUID.randomUUID();
     private final UUID ticketId = UUID.randomUUID();
     private final EventCheckoutProperties checkoutProperties = new EventCheckoutProperties();
-    private final EventOrderService service = new EventOrderService(orders, items, payments,
-            mock(EventRefundsDbService.class), tickets, events, transactions, adapters, checkoutProperties, fulfillment);
+    private final EventTicketsDbService eventTickets = mock(EventTicketsDbService.class);
 
+    private final EventOrderService service = new EventOrderService(
+            orders, items, payments, mock(EventRefundsDbService.class), tickets,
+            events, transactions, adapters, checkoutProperties, fulfillment, eventTickets);
     @BeforeEach
     void setUp() {
         when(user.isAuthenticated()).thenReturn(true);
@@ -51,6 +53,7 @@ class FreeEventOrdersTest {
         when(orders.order(any(), anyBoolean())).thenAnswer(invocation ->
                 EventOrderDto.builder().id(invocation.getArgument(0)).eventId(eventId)
                         .purchaserUserContextId(userContextId).total(BigDecimal.ZERO).status("confirmed").build());
+        when(eventTickets.getNextOrderSequenceValue()).thenReturn(123L);
     }
 
     @Test

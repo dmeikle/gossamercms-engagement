@@ -1,0 +1,80 @@
+-- event_orders
+
+DO $$
+BEGIN
+    -- Rename purchaserUserId only if it exists
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_name = 'event_orders'
+          AND column_name = 'purchaserUserId'
+    ) THEN
+        ALTER TABLE event_orders
+            RENAME COLUMN "purchaserUserId" TO "purchaserUserContextId";
+    END IF;
+
+    -- Drop old foreign key if it exists
+    IF EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'fk_event_orders_purchaserUserId'
+          AND conrelid = 'event_orders'::regclass
+    ) THEN
+        ALTER TABLE event_orders
+            DROP CONSTRAINT "fk_event_orders_purchaserUserId";
+    END IF;
+
+    -- Add new foreign key if it doesn't exist
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'fk_event_orders_purchaser_user_context_id'
+          AND conrelid = 'event_orders'::regclass
+    ) THEN
+        ALTER TABLE event_orders
+            ADD CONSTRAINT fk_event_orders_purchaser_user_context_id
+            FOREIGN KEY ("purchaserUserContextId")
+            REFERENCES user_contexts ("id");
+    END IF;
+END $$;
+
+
+-- event_registrations
+
+DO $$
+BEGIN
+    -- Rename userId only if it exists
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_name = 'event_registrations'
+          AND column_name = 'userId'
+    ) THEN
+        ALTER TABLE event_registrations
+            RENAME COLUMN "userId" TO "userContextId";
+    END IF;
+
+    -- Drop old foreign key if it exists
+    IF EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'fk_event_registrations_userId'
+          AND conrelid = 'event_registrations'::regclass
+    ) THEN
+        ALTER TABLE event_registrations
+            DROP CONSTRAINT "fk_event_registrations_userId";
+    END IF;
+
+    -- Add new foreign key if it doesn't exist
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'fk_event_registrations_user_context_id'
+          AND conrelid = 'event_registrations'::regclass
+    ) THEN
+        ALTER TABLE event_registrations
+            ADD CONSTRAINT fk_event_registrations_user_context_id
+            FOREIGN KEY ("userContextId")
+            REFERENCES user_contexts ("id");
+    END IF;
+END $$;

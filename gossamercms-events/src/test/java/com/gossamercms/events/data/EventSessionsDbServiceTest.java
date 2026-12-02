@@ -35,11 +35,11 @@ class EventSessionsDbServiceTest {
         String sessionJson = """
                 [{"id":"%s","title":"Opening","startAt":"2026-01-02T03:04:05+00:00",
                   "endAt":null,"timezone":"UTC","sortOrder":1,
-                  "location":{"id":"%s","eventId":"%s","name":"Hall","latitude":43.5,
+                  "eventSessionLocation":{"id":"%s","eventId":"%s","sessionId":"%s","name":"Hall","latitude":43.5,
                     "createdAt":"2026-01-01T10:00:00","updatedAt":"2026-01-01T11:00:00","deletedAt":null},
                   "eventTicketTypes":[{"id":"%s","name":"Session ticket","price":8.00}]},
-                 {"id":"%s","title":"Online","location":null,"eventTicketTypes":[]}]
-                """.formatted(sessionId, locationId, eventId, sessionTicketId, UUID.randomUUID());
+                 {"id":"%s","title":"Online","eventSessionLocation":null,"eventTicketTypes":[]}]
+                """.formatted(sessionId, locationId, eventId, sessionId, sessionTicketId, UUID.randomUUID());
         var jdbc = mock(NamedParameterJdbcTemplate.class);
         var adapter = mock(DataSourceAdapter.class);
         var manager = mock(DataSourceManager.class);
@@ -56,6 +56,8 @@ class EventSessionsDbServiceTest {
             var rs = mock(ResultSet.class);
             when(rs.getObject("id", UUID.class)).thenReturn(eventId);
             when(rs.getString("title")).thenReturn("Event");
+            when(rs.getString("eventLocations")).thenReturn(
+                    "[{\"id\":\"" + locationId + "\",\"eventId\":\"" + eventId + "\",\"name\":\"Venue\"}]");
             when(rs.getString("eventTicketTypes")).thenReturn(ticketJson);
             when(rs.getString("eventSessions")).thenReturn(sessionJson);
             return mapper.mapRow(rs, 0);
@@ -74,13 +76,14 @@ class EventSessionsDbServiceTest {
         assertEquals(sessionId, session.id());
         assertEquals(Instant.parse("2026-01-02T03:04:05Z"), session.startAt());
         assertNull(session.endAt());
-        assertEquals(locationId, session.location().id());
-        assertEquals(eventId, session.location().eventId());
-        assertEquals("Hall", session.location().name());
-        assertEquals(LocalDateTime.parse("2026-01-01T10:00:00"), session.location().createdAt());
+        assertEquals(locationId, session.eventSessionLocation().id());
+        assertEquals(eventId, session.eventSessionLocation().eventId());
+        assertEquals(sessionId, session.eventSessionLocation().sessionId());
+        assertEquals("Hall", session.eventSessionLocation().name());
+        assertEquals("Venue", details.getEventLocations().getFirst().name());
         assertEquals(sessionTicketId, session.eventTicketTypes().getFirst().id());
         assertEquals(new BigDecimal("8.00"), session.eventTicketTypes().getFirst().price());
-        assertNull(details.getEventSessions().get(1).location());
+        assertNull(details.getEventSessions().get(1).eventSessionLocation());
         assertTrue(details.getEventSessions().get(1).eventTicketTypes().isEmpty());
         var responseJson = JsonMapper.builder().build().valueToTree(details);
         assertEquals(eventId.toString(), responseJson.path("id").asString());
@@ -88,6 +91,9 @@ class EventSessionsDbServiceTest {
         assertFalse(responseJson.path("eventTicketTypes").get(0).has("eventSessions"));
         assertEquals(sessionTicketId.toString(), responseJson.path("eventSessions").get(0)
                 .path("eventTicketTypes").get(0).path("id").asString());
+        assertEquals(locationId.toString(), responseJson.path("eventSessions").get(0)
+                .path("eventSessionLocation").path("id").asString());
+        assertFalse(responseJson.path("eventSessions").get(0).has("eventSessionLocations"));
     }
 
     @Test
@@ -100,6 +106,7 @@ class EventSessionsDbServiceTest {
         when(jdbc.queryForObject(anyString(), anyMap(), any(RowMapper.class))).thenAnswer(invocation -> {
             RowMapper<EventDetailWithSessionsResponse> mapper = invocation.getArgument(2);
             var rs = mock(ResultSet.class);
+            when(rs.getString("eventLocations")).thenReturn("[]");
             when(rs.getString("eventTicketTypes")).thenReturn("[]");
             when(rs.getString("eventSessions")).thenReturn("[]");
             return mapper.mapRow(rs, 0);
@@ -109,5 +116,6 @@ class EventSessionsDbServiceTest {
                 .getFullDetails(EventDto.builder().id(UUID.randomUUID()).build());
         assertEquals(0, details.getEventTicketTypes().size());
         assertEquals(0, details.getEventSessions().size());
+        assertEquals(0, details.getEventLocations().size());
     }
 }

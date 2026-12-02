@@ -1,5 +1,6 @@
 package com.gossamercms.events.dtos.responses;
 
+import com.gossamercms.events.dtos.EventSessionLocationDto;
 import lombok.Builder;
 import lombok.Data;
 
@@ -19,4 +20,5 @@ public class AdminEventSessionResponse {
     private String timezone;
     private Integer sortOrder;
     private String status;
+    private EventSessionLocationDto location;
 }

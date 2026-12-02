@@ -44,10 +44,19 @@ public class EventTicketsDbService extends BaseDbService<EventTicket, EventTicke
         return dto;
     }
 
-    public long getNextPurchaseSequenceValue() {
+    public long getNextTicketNumberSequenceValue() {
         DataSourceAdapter ds = dsManager.get(meta.datasourceKey());
         String sql = """
         SELECT nextval('ecommerce_ticket_number_seq')
+        """;
+
+        return ds.executeSql(sql, Long.class);
+    }
+
+    public long getNextOrderSequenceValue() {
+        DataSourceAdapter ds = dsManager.get(meta.datasourceKey());
+        String sql = """
+        SELECT nextval('ecommerce_order_number_seq')
         """;
 
         return ds.executeSql(sql, Long.class);
@@ -201,7 +210,7 @@ public class EventTicketsDbService extends BaseDbService<EventTicket, EventTicke
 
     public ListResultset<EventTicketDetailResponse> getTicketDetails(UUID eventTicketId) {
         String sql = """
-                select et.id as "ticketId", et."ticketTypeId", et."ticketNumber", et."status",
+                select et.id as "ticketId", et."ticketTypeId", et."ticketNumber", et."status",et."issuedAt",
                        eo.id as "orderId", eo."orderNumber", eo."status" as "orderStatus",
                        ett.name as "ticketTypeName", ett."price",
                        es.title as "sessionTitle", es."description", es."startAt", es."endAt",
@@ -241,6 +250,7 @@ public class EventTicketsDbService extends BaseDbService<EventTicket, EventTicke
                 1,
                 (rs, rowNum) -> EventTicketDetailResponse.builder()
                         .ticketId(rs.getObject("ticketId", UUID.class))
+                        .issuedAt(toInstant(rs.getTimestamp("issuedAt")))
                         .ticketTypeId(rs.getObject("ticketTypeId", UUID.class))
                         .ticketNumber(rs.getString("ticketNumber"))
                         .status(rs.getString("status"))

@@ -29,6 +29,7 @@ public class EventTicketDetailResponse {
     private String sessionDescription;
     private Instant sessionStartAt;
     private Instant sessionEndAt;
+    private Instant issuedAt;
     private String eventTitle;
     private String eventDescription;
     private String eventSummary;

@@ -64,7 +64,7 @@ public class EventOrderFulfillmentService {
             EventOrderDto order,
             EventOrderResponse.Item item,
             EventRegistrationDto registration) {
-        long ticketNumber = eventTicketsDbService.getNextPurchaseSequenceValue();
+        long ticketNumber = eventTicketsDbService.getNextTicketNumberSequenceValue();
         return eventTicketsDbService.create(order.getPurchaserUserContextId(),
                 EventTicketDto.builder()
                         .issuedAt(order.getCreatedAt())
