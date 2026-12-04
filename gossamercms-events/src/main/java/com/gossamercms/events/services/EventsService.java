@@ -33,7 +33,7 @@ public class EventsService {
             .registrationEndAt(request.getRegistrationEndAt())
             .isFeatured(request.getIsFeatured())
             .isPublished(request.getIsPublished())
-            .createdBy(jwtUser.getUserId())
+            .createdBy(jwtUser.getUserContextId())
             .bannerImageUrl(request.getBannerImageUrl())
             .eventType(request.getEventType())
             .slug(request.getSlug())
