@@ -5,6 +5,7 @@ import com.gossamercms.contact.dtos.ContactFormDto;
 import com.gossamercms.contact.dtos.ContactFormFieldDto;
 import com.gossamercms.contact.dtos.requests.ContactFormFieldRequest;
 import com.gossamercms.contact.dtos.responses.ContactFormFieldResponse;
+import com.gossamercms.contact.exceptions.FieldMismatchApiException;
 import com.gossamercms.contact.handlers.ContactFormFieldsHandler;
 import com.gossamercms.contact.models.ContactFormField;
 import com.gossamercms.mvc.annotations.CurrentUser;
@@ -12,6 +13,7 @@ import com.gossamercms.mvc.controllers.BaseController;
 import com.gossamercms.mvc.http.ApiResponse;
 import com.gossamercms.security.jwt.JwtUser;
 import org.springframework.web.bind.annotation.*;
+
 
 
 @RestController
@@ -70,4 +72,16 @@ public class AdminContactFormFieldsController extends BaseController<ContactForm
 
         return super.create(jwtUser, request);
     }
+
+    @DeleteMapping("{contactForm}/field/{field}")
+    public void deleteContactFormField(
+            @CurrentUser JwtUser jwtUser,
+            @PathVariable("contactForm") ContactFormDto contactForm,
+            @PathVariable("field") ContactFormFieldDto field) {
+        if (!field.getContactFormId().equals(contactForm.getId())) {
+            throw new FieldMismatchApiException(field.getName());
+        }
+        deleteById(jwtUser, field);
+    }
+
 }
