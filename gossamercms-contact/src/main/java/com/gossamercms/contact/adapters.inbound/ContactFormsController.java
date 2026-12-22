@@ -18,6 +18,7 @@ import com.gossamercms.mvc.jwt.CurrentJwtUser;
 import gossamercms.globals.config.SystemPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.Map;
 
 
@@ -72,7 +73,8 @@ public class ContactFormsController extends TypedBaseController<ContactForm, Con
                 .build());
 
         ContactFormResponse response = toResponse(existing);
-        System.out.println("ContactFormsController.getBySlug: fields.size() = " + fields.list().size());
+        response.setDrawnAt(Instant.now());
+
         response.setFields(fields.list().stream().map(field -> ContactFormFieldResponse.builder()
                 .name(field.getName())
                 .label(field.getLabel())

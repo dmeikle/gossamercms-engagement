@@ -1,7 +1,9 @@
 package com.gossamercms.contact.adapters.inbound;
 
 
+import com.gossamercms.contact.exceptions.ContactSubmissionTimeException;
 import com.gossamercms.contact.services.ContactFormEmailService;
+import com.gossamercms.contact.services.ContactSubmissionSpamGuard;
 import com.gossamercms.contact.dtos.ContactFormDto;
 import com.gossamercms.contact.dtos.ContactSubmissionDto;
 import com.gossamercms.contact.dtos.requests.ContactSubmissionRequest;
@@ -97,14 +99,23 @@ public class ContactSubmissionsController extends TypedBaseController<ContactSub
             @RequestBody Map<String, Object> values,
             HttpServletRequest httpRequest) {
         UUID userId = jwtUser == null ? SystemPrincipal.ID : jwtUser.getUserId();
+        if (ContactSubmissionSpamGuard.isHoneypotFilled(values)) {
+            return ApiResponse.ok(null);
+        }
+        if (ContactSubmissionSpamGuard.isTooFast(values, Instant.now())) {
+            throw new ContactSubmissionTimeException();
+        }
+        Map<String, Object> submissionValues = new LinkedHashMap<>(values);
+        submissionValues.remove(ContactSubmissionSpamGuard.HONEYPOT_FIELD);
+        submissionValues.remove(ContactSubmissionSpamGuard.DRAWN_AT_FIELD);
         ContactSubmissionRequest request = ContactSubmissionRequest.builder()
                 .contactFormId(contactForm.getId())
-                .submitterName(requiredString(values, "fullName"))
-                .submitterEmail(requiredString(values, "email"))
-                .subject(requiredString(values, "inquiryType"))
-                .values(new LinkedHashMap<>(values))
+                .submitterName(requiredString(submissionValues, "fullName"))
+                .submitterEmail(requiredString(submissionValues, "email"))
+                .subject(requiredString(submissionValues, "inquiryType"))
+                .values(submissionValues)
                 .status(ContactFormStatus.PENDING.toString())
-                .priority(getStringOrDefault(values, "priority", ContactSubmissionPriority.NORMAL.toString()))
+                .priority(getStringOrDefault(submissionValues, "priority", ContactSubmissionPriority.NORMAL.toString()))
                 .referrerUrl(httpRequest.getHeader("Referer"))
                 .ipAddress(httpRequest.getRemoteAddr())
                 .userAgent(httpRequest.getHeader("User-Agent"))

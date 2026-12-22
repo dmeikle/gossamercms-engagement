@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -20,5 +21,6 @@ public class ContactFormResponse {
     private Boolean allowAttachments;
     private Integer maximumAttachments;
     private Integer maximumAttachmentSize;
+    private Instant drawnAt;
     private List<ContactFormFieldResponse> fields;
 }
