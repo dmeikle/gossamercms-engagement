@@ -49,6 +49,30 @@ copied to `submitterName`, `submitterEmail`, and `subject`, respectively. The fo
 comes from the path. Other body keys remain form values and do not set submission
 metadata such as status or assignment. Admin submission contracts are unchanged.
 
+Contact submission CSRF checks are disabled by default for existing websites.
+Enable them in the host application's `application.yaml`:
+
+```yaml
+security:
+  csrf:
+    engagement: true
+```
+
+`GET /contact-forms/csrf` returns `{"headerName":"X-XSRF-TOKEN","token":"..."}` and
+sets Spring Security's `XSRF-TOKEN` cookie, even when checking is disabled. Send
+that cookie and the returned token in the returned header on
+`POST /contact-submissions/{contactForm}`. When enabled, missing or invalid tokens
+receive `403` before submission processing. Setting `engagement: false` or
+omitting it retains existing behavior; invalid boolean configuration fails startup.
+The login switch `security.csrf.login.enabled` remains independent.
+
+This requires the updated `gossamercms-security` and `gossamercms-security-shared`.
+Other modules can contribute a `CsrfProtectionRule` bean from their configuration,
+using their own configuration switch and matching HTTP methods and servlet paths
+(without the context path). The shared security filter checks unsafe requests
+when **any** rule requires protection, using the same cookie repository and token
+handler for every module. No additional security filter chain is needed.
+
 ## Event order API
 
 Order mutations are service workflows, not generic CRUD. No payment SDK is included.

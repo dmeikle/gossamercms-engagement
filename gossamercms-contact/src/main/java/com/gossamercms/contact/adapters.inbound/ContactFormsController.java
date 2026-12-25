@@ -17,6 +17,7 @@ import com.gossamercms.mvc.http.ApiResponse;
 import com.gossamercms.mvc.jwt.CurrentJwtUser;
 import gossamercms.globals.config.SystemPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.web.csrf.CsrfToken;
 
 import java.time.Instant;
 import java.util.Map;
@@ -31,6 +32,14 @@ public class ContactFormsController extends TypedBaseController<ContactForm, Con
     public ContactFormsController(ContactFormsHandler handler, ContactFormFieldsHandler contactFormFieldsHandler) {
         super(handler, ContactFormResponse.class);
         this.contactFormFieldsHandler = contactFormFieldsHandler;
+    }
+
+    @GetMapping("/csrf")
+    public CsrfTokenResponse csrfToken(CsrfToken csrfToken) {
+        return new CsrfTokenResponse(csrfToken.getHeaderName(), csrfToken.getToken());
+    }
+
+    public record CsrfTokenResponse(String headerName, String token) {
     }
 
     @Override
